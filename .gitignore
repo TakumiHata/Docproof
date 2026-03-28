@@ -4,6 +4,7 @@ __pycache__/
 .env
 data/in/
 data/out/
+data/upload/
 *.egg-info/
 dist/
 build/
