@@ -1,0 +1,18 @@
+[project]
+name = "docproof"
+version = "0.1.0"
+description = "High-precision document conversion tool powered by docling + Gemini visual verification"
+requires-python = ">=3.11"
+dependencies = [
+    "pdfplumber>=0.11.0",
+    "docling>=2.0.0",
+    "openpyxl>=3.1.0",
+    "Pillow>=10.0.0",
+    "google-genai>=1.0.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "python-multipart>=0.0.9",
+]
+
+[project.scripts]
+docproof = "src.main:main"

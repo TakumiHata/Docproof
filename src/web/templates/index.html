@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docproof - PDF to Excel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0f1117;
+            color: #e4e4e7;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 2rem;
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+        .subtitle {
+            color: #71717a;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed #27272a;
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 1.5rem;
+        }
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.05);
+        }
+        .upload-zone.has-file {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.05);
+        }
+        .upload-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .upload-text { color: #a1a1aa; font-size: 0.9rem; }
+        .file-name {
+            color: #22c55e;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+        input[type="file"] { display: none; }
+
+        /* Options */
+        .options {
+            background: #18181b;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .options h3 {
+            font-size: 0.85rem;
+            color: #71717a;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+        .option-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .option-group:last-child { margin-bottom: 0; }
+        .option-label { font-size: 0.8rem; color: #a1a1aa; margin-bottom: 0.4rem; }
+        label.checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #27272a;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.15s;
+            user-select: none;
+        }
+        label.checkbox:hover { background: #3f3f46; }
+        label.checkbox input:checked + span { color: #3b82f6; }
+        label.checkbox input { accent-color: #3b82f6; }
+
+        /* Button */
+        .btn {
+            width: 100%;
+            padding: 0.9rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: #3b82f6;
+            color: #fff;
+        }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-primary:disabled {
+            background: #27272a;
+            color: #52525b;
+            cursor: not-allowed;
+        }
+
+        /* Progress */
+        .progress-section {
+            display: none;
+            text-align: center;
+            padding: 2rem 0;
+        }
+        .progress-section.active { display: block; }
+        .spinner {
+            width: 40px; height: 40px;
+            border: 3px solid #27272a;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .progress-text {
+            color: #a1a1aa;
+            font-size: 0.9rem;
+        }
+
+        /* Results */
+        .results-section {
+            display: none;
+        }
+        .results-section.active { display: block; }
+        .result-card {
+            background: #18181b;
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .result-name {
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        .result-badge {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            background: #27272a;
+            color: #a1a1aa;
+            margin-left: 0.5rem;
+        }
+        .btn-download {
+            padding: 0.45rem 1rem;
+            background: #22c55e;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+        .btn-download:hover { background: #16a34a; }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+        .btn-reset {
+            display: inline-block;
+            margin-top: 1.5rem;
+            padding: 0.6rem 1.5rem;
+            background: #27272a;
+            color: #a1a1aa;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .btn-reset:hover { background: #3f3f46; color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Upload Form -->
+        <div id="upload-section">
+            <h1>Docproof</h1>
+            <p class="subtitle">PDF to Excel converter</p>
+
+            <div class="upload-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+                <div class="upload-icon">+</div>
+                <div class="upload-text">PDF file</div>
+                <div class="file-name" id="file-name-display"></div>
+            </div>
+            <input type="file" id="file-input" accept=".pdf">
+
+            <div class="options">
+                <h3>Options</h3>
+                <div class="option-group">
+                    <label class="checkbox">
+                        <input type="checkbox" id="use-ocr">
+                        <span>OCR (scan PDF)</span>
+                    </label>
+                    <label class="checkbox">
+                        <input type="checkbox" id="gemini-verify" checked>
+                        <span>Gemini Auto-Verify</span>
+                    </label>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" id="convert-btn" disabled onclick="startConversion()">
+                Convert
+            </button>
+        </div>
+
+        <!-- Progress -->
+        <div class="progress-section" id="progress-section">
+            <div class="spinner"></div>
+            <div class="progress-text" id="progress-text">Starting...</div>
+        </div>
+
+        <!-- Results -->
+        <div class="results-section" id="results-section">
+            <h1>Done</h1>
+            <p class="subtitle" id="result-filename"></p>
+            <div id="results-list"></div>
+            <div id="errors-list"></div>
+            <button class="btn-reset" onclick="resetForm()">Convert Another</button>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('file-input');
+        const dropZone = document.getElementById('drop-zone');
+        const convertBtn = document.getElementById('convert-btn');
+        const fileNameDisplay = document.getElementById('file-name-display');
+        let selectedFile = null;
+
+        // Drag & Drop
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                selectFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length) {
+                selectFile(fileInput.files[0]);
+            }
+        });
+
+        function selectFile(file) {
+            selectedFile = file;
+            fileNameDisplay.textContent = file.name;
+            dropZone.classList.add('has-file');
+            convertBtn.disabled = false;
+        }
+
+        async function startConversion() {
+            if (!selectedFile) return;
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            formData.append('use_ocr', document.getElementById('use-ocr').checked);
+            formData.append('gemini_verify', document.getElementById('gemini-verify').checked);
+
+            document.getElementById('upload-section').style.display = 'none';
+            document.getElementById('progress-section').classList.add('active');
+
+            try {
+                const res = await fetch('/upload', { method: 'POST', body: formData });
+                const data = await res.json();
+                pollStatus(data.job_id);
+            } catch (e) {
+                document.getElementById('progress-text').textContent = 'Error: ' + e.message;
+            }
+        }
+
+        async function pollStatus(jobId) {
+            const interval = setInterval(async () => {
+                try {
+                    const res = await fetch(`/status/${jobId}`);
+                    const data = await res.json();
+
+                    document.getElementById('progress-text').textContent = data.progress;
+
+                    if (data.status === 'completed' || data.status === 'error') {
+                        clearInterval(interval);
+                        showResults(jobId, data);
+                    }
+                } catch (e) {
+                    clearInterval(interval);
+                }
+            }, 2000);
+        }
+
+        function showResults(jobId, data) {
+            document.getElementById('progress-section').classList.remove('active');
+            document.getElementById('results-section').classList.add('active');
+            document.getElementById('result-filename').textContent = data.filename;
+
+            const list = document.getElementById('results-list');
+            list.innerHTML = '';
+            for (const r of data.results) {
+                const card = document.createElement('div');
+                card.className = 'result-card';
+                card.innerHTML = `
+                    <div>
+                        <span class="result-name">${r.filename}</span>
+                        <span class="result-badge">${r.grid_size}</span>
+                    </div>
+                    <a class="btn-download" href="/download/${jobId}/${r.filename}">Download</a>
+                `;
+                list.appendChild(card);
+            }
+
+            const errList = document.getElementById('errors-list');
+            errList.innerHTML = '';
+            for (const e of data.errors) {
+                const p = document.createElement('p');
+                p.className = 'error-msg';
+                p.textContent = e;
+                errList.appendChild(p);
+            }
+        }
+
+        function resetForm() {
+            selectedFile = null;
+            fileInput.value = '';
+            fileNameDisplay.textContent = '';
+            dropZone.classList.remove('has-file');
+            convertBtn.disabled = true;
+            document.getElementById('upload-section').style.display = 'block';
+            document.getElementById('results-section').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
