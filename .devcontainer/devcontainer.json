@@ -1,6 +1,9 @@
 {
   "name": "Docproof",
   "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
   "forwardPorts": [8000],
   "postCreateCommand": "pip install -e .",
   "remoteUser": "vscode"
