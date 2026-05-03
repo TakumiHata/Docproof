@@ -9,3 +9,6 @@ data/uploads/
 dist/
 build/
 .venv/
+
+# MCP configuration (contains tokens)
+.mcp.json
